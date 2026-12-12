@@ -1,31 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://swayam-cinematic.vercel.app/</loc>
+    <loc>https://swayamcinematic.netlify.app/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://swayam-cinematic.vercel.app/portfolio</loc>
+    <loc>https://swayamcinematic.netlify.app/portfolio</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://swayam-cinematic.vercel.app/services</loc>
+    <loc>https://swayamcinematic.netlify.app/services</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://swayam-cinematic.vercel.app/about</loc>
+    <loc>https://swayamcinematic.netlify.app/about</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://swayam-cinematic.vercel.app/journal</loc>
+    <loc>https://swayamcinematic.netlify.app/journal</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://swayam-cinematic.vercel.app/contact</loc>
+    <loc>https://swayamcinematic.netlify.app/contact</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://swayam-cinematic.vercel.app/book</loc>
+    <loc>https://swayamcinematic.netlify.app/book</loc>
     <priority>0.8</priority>
   </url>
 </urlset>

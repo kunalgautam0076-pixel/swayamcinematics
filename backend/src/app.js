@@ -20,7 +20,7 @@ app.use(
       const allowedOrigins = [
         'http://localhost:5173',
         'http://127.0.0.1:5173',
-        'https://swayam-cinematic.vercel.app',
+        'https://swayamcinematic.netlify.app',
         ...(process.env.CLIENT_URL || '')
           .split(',')
           .map((url) => url.trim().replace(/\/+$/, ''))

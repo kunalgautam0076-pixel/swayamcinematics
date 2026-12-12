@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /login
+Disallow: /client-portal
+Disallow: /gallery/
 
-Sitemap: https://swayam-cinematic.vercel.app/sitemap.xml
+Sitemap: https://swayamcinematic.netlify.app/sitemap.xml
