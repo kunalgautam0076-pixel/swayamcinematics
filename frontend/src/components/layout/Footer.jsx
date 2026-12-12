@@ -24,7 +24,7 @@ export default function Footer() {
             timeless restraint.
           </p>
           <div className="flex items-center gap-4 pt-2">
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:text-gold-500 transition-colors">
+            <a href="https://www.instagram.com/swayam_cinematic?cnvx=YW9sZzF0MGR5cmRw" target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:text-gold-500 transition-colors">
               <Instagram className="w-5 h-5" />
             </a>
             <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube" className="hover:text-gold-500 transition-colors">

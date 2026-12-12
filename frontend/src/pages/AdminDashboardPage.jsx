@@ -8,6 +8,7 @@ import {
   FolderLock,
   Calendar,
   FileText,
+  Clapperboard,
   LogOut,
   ExternalLink,
   Menu,
@@ -20,6 +21,7 @@ import PortfolioManager from '../components/admin/PortfolioManager';
 import GalleryManager from '../components/admin/GalleryManager';
 import BookingManager from '../components/admin/BookingManager';
 import ContentManager from '../components/admin/ContentManager';
+import ReelManager from '../components/admin/ReelManager';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -27,6 +29,7 @@ const TABS = [
   { id: 'galleries', label: 'Client Galleries', icon: FolderLock },
   { id: 'bookings', label: 'Bookings', icon: Calendar },
   { id: 'content', label: 'Content & Inquiries', icon: FileText },
+  { id: 'reels', label: 'Reels', icon: Clapperboard },
 ];
 
 export default function AdminDashboardPage() {
@@ -228,6 +231,7 @@ export default function AdminDashboardPage() {
         {activeTab === 'galleries' && <GalleryManager />}
         {activeTab === 'bookings' && <BookingManager />}
         {activeTab === 'content' && <ContentManager />}
+        {activeTab === 'reels' && <ReelManager />}
       </main>
     </div>
   );

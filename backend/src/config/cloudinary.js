@@ -1,5 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
-import streamifier from 'stream';
+import streamifier from 'streamifier';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -24,6 +24,32 @@ export const uploadBufferToCloudinary = (buffer, folder = 'swayam-cinematic/port
     const readable = new streamifier.PassThrough();
     readable.end(buffer);
     readable.pipe(uploadStream);
+  });
+
+export const uploadVideoToCloudinary = (buffer, folder = 'swayam-cinematic/reels') =>
+  new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        resource_type: 'video',
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    );
+    const readable = new streamifier.PassThrough();
+    readable.end(buffer);
+    readable.pipe(uploadStream);
+  });
+
+export const buildVideoThumbnailUrl = (publicId) =>
+  cloudinary.url(publicId, {
+    resource_type: 'video',
+    secure: true,
+    transformation: [
+      { start_offset: 1, width: 900, height: 1600, crop: 'fill', gravity: 'auto', quality: 'auto:good', fetch_format: 'jpg' },
+    ],
   });
 
 export const buildWatermarkedUrl = (publicId) => {
@@ -68,9 +94,9 @@ export const buildThumbnailUrl = (publicId) =>
     transformation: [{ width: 600, crop: 'limit', quality: 'auto:eco', fetch_format: 'auto' }],
   });
 
-export const deleteFromCloudinary = async (publicId) => {
+export const deleteFromCloudinary = async (publicId, resourceType = 'image') => {
   if (!publicId) return;
-  await cloudinary.uploader.destroy(publicId);
+  await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
 };
 
 export default cloudinary;

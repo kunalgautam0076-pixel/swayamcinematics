@@ -21,3 +21,15 @@ export const uploadImages = multer({
     files: 20,
   },
 });
+
+export const uploadVideos = multer({
+  storage,
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype.startsWith('video/')) cb(null, true);
+    else cb(new AppError('Only video files are allowed.', 400), false);
+  },
+  limits: {
+    fileSize: 100 * 1024 * 1024,
+    files: 10,
+  },
+});

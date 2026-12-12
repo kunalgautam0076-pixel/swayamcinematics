@@ -277,20 +277,28 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Behind-the-Scenes / Instagram Strip */}
+      {/* Cinematic Reels / Instagram Strip */}
       <section className="max-w-[1600px] mx-auto px-4 py-16">
         <div className="flex items-center justify-between mb-6">
           <span className="text-xs uppercase tracking-[0.2em] text-muted-light dark:text-muted-dark">
-            Behind the Scenes
+            Cinematic Reels
           </span>
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs uppercase tracking-[0.2em] inline-flex items-center gap-1.5 text-gold-600 dark:text-gold-400"
-          >
-            <Instagram className="w-4 h-4" /> @swayamcinematic
-          </a>
+          <div className="flex items-center gap-5">
+            <Link
+              to="/reels"
+              className="text-xs uppercase tracking-[0.2em] inline-flex items-center gap-1.5 text-ink-light dark:text-ink-dark"
+            >
+              View Reels <ArrowRight className="w-4 h-4" />
+            </Link>
+            <a
+              href="https://www.instagram.com/swayam_cinematic?cnvx=YW9sZzF0MGR5cmRw"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs uppercase tracking-[0.2em] inline-flex items-center gap-1.5 text-gold-600 dark:text-gold-400"
+            >
+              <Instagram className="w-4 h-4" /> View More
+            </a>
+          </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
           {CATEGORIES.concat(CATEGORIES.slice(0, 2)).map((item, idx) => (
