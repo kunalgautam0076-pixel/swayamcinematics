@@ -7,23 +7,30 @@ import BlurImage from '../components/common/BlurImage';
 import Reveal from '../components/common/Reveal';
 
 const HERO_SLIDES = [
+
   {
-    image: '/hero-wedding.jpg',
+    image: '/Portrait.jpeg',
+    subtitle: 'Editorial & Luxury Events',
+    title: 'Every Frame Crafted Like Cinema.',
+  },
+  {
+    image: '/Wedding.jpeg',
     subtitle: 'Weddings & Cinematography',
     title: 'Timeless Stories, Told in Light.',
   },
+  
   {
-    image: '/hero-events.jpg',
+    image: '/Events.jpeg',
     subtitle: 'Editorial & Luxury Events',
     title: 'Every Frame Crafted Like Cinema.',
   },
 ];
 
 const CATEGORIES = [
-  { name: 'Weddings', img: '/hero-wedding.jpg' },
-  { name: 'Portraits', img: '/category-portraits.jpg' },
+  { name: 'Weddings', img: '/Wedding.jpeg' },
+  { name: 'Portraits', img: '/Portrait.jpeg' },
   { name: 'Commercial', img: '/category-commercial.jpg' },
-  { name: 'Events', img: '/hero-events.jpg' },
+  { name: 'Events', img: '/Events.jpeg' },
 ];
 
 export default function HomePage() {
