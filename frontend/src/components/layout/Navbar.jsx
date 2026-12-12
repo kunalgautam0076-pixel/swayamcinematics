@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { to: '/services', label: 'Services' },
   { to: '/client-portal', label: 'Client Portal' },
   { to: '/journal', label: 'Journal' },
-  { to: '/reels', label: 'Reels' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];

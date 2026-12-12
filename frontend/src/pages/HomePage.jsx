@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Star, ChevronLeft, ChevronRight, Instagram } from 'lucide-react';
+import { ArrowRight, Star, ChevronLeft, ChevronRight, Instagram, Play, X } from 'lucide-react';
 import api from '../api/axios';
 import BlurImage from '../components/common/BlurImage';
 import Reveal from '../components/common/Reveal';
@@ -33,11 +33,27 @@ const CATEGORIES = [
   { name: 'Events', img: '/Events.jpeg' },
 ];
 
+const INSTAGRAM_URL =
+  'https://www.instagram.com/swayam_cinematic?cnvx=YW9sZzF0MGR5cmRw';
+
+const getReelPoster = (reel) => {
+  if (reel.thumbnailUrl) return reel.thumbnailUrl;
+  if (!reel.videoUrl?.includes('/upload/')) return reel.videoUrl;
+  return reel.videoUrl.replace(
+    '/upload/',
+    '/upload/so_1,w_900,h_1600,c_fill,g_auto,q_auto:good,f_jpg/'
+  );
+};
+
 export default function HomePage() {
   const [slideIdx, setSlideIdx] = useState(0);
   const [featured, setFeatured] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [tIdx, setTIdx] = useState(0);
+  const [reels, setReels] = useState([]);
+  const [selectedReel, setSelectedReel] = useState(null);
+  const reelsTrackRef = useRef(null);
+  const reelModalVideoRef = useRef(null);
 
   useEffect(() => {
     const timer = setInterval(() => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length), 6500);
@@ -47,7 +63,112 @@ export default function HomePage() {
   useEffect(() => {
     api.get('/portfolio?featured=true&limit=6').then(({ data }) => setFeatured(data.items || [])).catch(() => {});
     api.get('/content/testimonials').then(({ data }) => setTestimonials(data.testimonials || [])).catch(() => {});
+    api.get('/reels').then(({ data }) => setReels(data.reels || [])).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const track = reelsTrackRef.current;
+    if (!track || reels.length < 2) return undefined;
+
+    const keepCarouselLooping = () => {
+      const cards = Array.from(track.querySelectorAll('[data-reel-card]'));
+      if (cards.length < reels.length * 3) return;
+
+      const sequenceWidth =
+        cards[reels.length].offsetLeft - cards[0].offsetLeft;
+      if (sequenceWidth <= 0) return;
+
+      const viewportWidth = track.clientWidth;
+      const leftBoundary = cards[reels.length * 2]?.offsetLeft -
+        (viewportWidth - cards[reels.length * 2].offsetWidth) / 2;
+      const rightBoundary = cards[reels.length * 5]?.offsetLeft -
+        (viewportWidth - cards[reels.length * 5].offsetWidth) / 2;
+
+      if (track.scrollLeft < leftBoundary - sequenceWidth) {
+        track.scrollLeft += sequenceWidth;
+      } else if (track.scrollLeft > rightBoundary + sequenceWidth) {
+        track.scrollLeft -= sequenceWidth;
+      }
+    };
+
+    const updateCenterReel = () => {
+      const cards = Array.from(track.querySelectorAll('[data-reel-card]'));
+      if (!cards.length) return;
+      const viewportCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
+      let closestCard = cards[0];
+      let closestDistance = Number.POSITIVE_INFINITY;
+
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        const cardCenter = rect.left + rect.width / 2;
+        const distance = Math.abs(viewportCenter - cardCenter);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestCard = card;
+        }
+        const scale = Math.max(0.72, 1 - distance / Math.max(track.clientWidth * 0.75, 1) * 0.28);
+        card.style.transform = `scale(${scale})`;
+        card.style.opacity = String(Math.max(0.58, scale));
+        card.style.zIndex = scale > 0.94 ? '10' : '1';
+      });
+
+      cards.forEach((card) => card.classList.remove('reel-card-active'));
+      closestCard.classList.add('reel-card-active');
+      closestCard.style.transform = 'scale(1.08)';
+      closestCard.style.opacity = '1';
+      closestCard.style.zIndex = '20';
+    };
+
+    const handleScroll = () => {
+      keepCarouselLooping();
+      updateCenterReel();
+    };
+
+    updateCenterReel();
+    track.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+    requestAnimationFrame(() => {
+      const activeIndex = reels.length * 3 + Math.floor(reels.length / 2);
+      const cards = track.querySelectorAll('[data-reel-card]');
+      const activeCard = cards[activeIndex];
+      if (activeCard) {
+        track.scrollLeft =
+          activeCard.offsetLeft - (track.clientWidth - activeCard.offsetWidth) / 2;
+      }
+      requestAnimationFrame(updateCenterReel);
+    });
+
+    return () => {
+      track.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [reels]);
+
+  useEffect(() => {
+    if (!selectedReel) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closeReel();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const video = reelModalVideoRef.current;
+    if (video) {
+      video.currentTime = 0;
+      video.muted = false;
+      video.controls = true;
+      video.play().catch(() => {});
+    }
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedReel]);
+
+  const closeReel = () => {
+    if (reelModalVideoRef.current) reelModalVideoRef.current.pause();
+    setSelectedReel(null);
+  };
 
   useEffect(() => {
     if (testimonials.length < 2) return undefined;
@@ -207,6 +328,114 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Cinematic Reels */}
+      {reels.length > 0 && (
+        <section className="py-16 sm:py-20 border-b border-border-light dark:border-border-dark">
+          <Reveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-8">
+            <p className="text-xs uppercase tracking-[0.25em] text-gold-600 dark:text-gold-400 mb-2">
+              Motion Stories
+            </p>
+            <h2 className="text-3xl sm:text-5xl">Cinematic Reels</h2>
+          </Reveal>
+
+          <div className="relative">
+            <div
+              ref={reelsTrackRef}
+              className="reels-track flex gap-3 sm:gap-4 overflow-x-auto px-4 sm:px-6 lg:px-8 pb-2 scroll-smooth snap-x snap-mandatory"
+            >
+              {[...reels, ...reels, ...reels, ...reels, ...reels, ...reels, ...reels].map((reel, copyIndex) => (
+                <button
+                  type="button"
+                  key={`${reel._id}-${copyIndex}`}
+                  data-reel-card
+                  onClick={() => setSelectedReel(reel)}
+                  className="reel-card group relative aspect-[9/16] w-[min(60vw,260px)] sm:w-[220px] lg:w-[260px] shrink-0 overflow-hidden rounded-xs bg-black snap-center text-left transition-[transform,opacity] duration-300"
+                  aria-label={`Play ${reel.title}`}
+                >
+                  <video
+                    src={reel.videoUrl}
+                    poster={getReelPoster(reel)}
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                    aria-label={reel.title}
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
+                  <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-black/35 px-4 py-3 text-center shadow-lg backdrop-blur-[2px]">
+                    <span className="block font-serif text-[20px] leading-none tracking-[0.22em] text-white">SWAYAM</span>
+                    <span className="mt-2 flex items-center justify-center gap-2 text-[7px] font-bold tracking-[0.34em] text-gold-400">
+                      <span className="h-px w-5 bg-gold-400" />
+                      CINEMATIC
+                      <span className="h-px w-5 bg-gold-400" />
+                    </span>
+                  </div>
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/70 bg-black/35 text-white">
+                      <Play className="ml-0.5 h-6 w-6 fill-white" />
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+          </div>
+
+          <div className="mt-8 text-center">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="premium-button inline-flex min-h-[48px] px-8 items-center gap-2 bg-ink-light text-canvas-light dark:bg-gold-500 dark:text-canvas-dark text-xs uppercase tracking-[0.18em] font-semibold"
+            >
+              <Instagram className="w-4 h-4" /> View More
+            </a>
+          </div>
+        </section>
+      )}
+
+      {selectedReel && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedReel.title}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeReel();
+          }}
+        >
+          <button
+            type="button"
+            onClick={closeReel}
+            aria-label="Close reel"
+            className="absolute right-3 top-3 z-[101] sm:right-6 sm:top-6 w-12 h-12 rounded-full border border-white/30 bg-black/50 text-white flex items-center justify-center backdrop-blur-md"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.92, y: 24 }}
+            className="relative w-[min(92vw,430px)] h-[min(88dvh,764px)] overflow-hidden rounded-sm bg-black shadow-2xl"
+          >
+            <video
+              ref={reelModalVideoRef}
+              src={selectedReel.videoUrl}
+              poster={getReelPoster(selectedReel)}
+              muted={false}
+              loop
+              playsInline
+              controls
+              autoPlay
+              className="w-full h-full object-contain bg-black"
+              aria-label={selectedReel.title}
+              onEnded={closeReel}
+            />
+          </motion.div>
+        </div>
+      )}
+
       {/* Featured Masonry Preview */}
       {featured.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -277,37 +506,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Cinematic Reels / Instagram Strip */}
-      <section className="max-w-[1600px] mx-auto px-4 py-16">
-        <div className="flex items-center justify-between mb-6">
-          <span className="text-xs uppercase tracking-[0.2em] text-muted-light dark:text-muted-dark">
-            Cinematic Reels
-          </span>
-          <div className="flex items-center gap-5">
-            <Link
-              to="/reels"
-              className="text-xs uppercase tracking-[0.2em] inline-flex items-center gap-1.5 text-ink-light dark:text-ink-dark"
-            >
-              View Reels <ArrowRight className="w-4 h-4" />
-            </Link>
-            <a
-              href="https://www.instagram.com/swayam_cinematic?cnvx=YW9sZzF0MGR5cmRw"
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs uppercase tracking-[0.2em] inline-flex items-center gap-1.5 text-gold-600 dark:text-gold-400"
-            >
-              <Instagram className="w-4 h-4" /> View More
-            </a>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          {CATEGORIES.concat(CATEGORIES.slice(0, 2)).map((item, idx) => (
-            <div key={idx} className="aspect-square overflow-hidden">
-              <BlurImage src={item.img} alt="Behind the scenes" className="hover:scale-105" />
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

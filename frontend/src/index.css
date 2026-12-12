@@ -335,3 +335,32 @@ body.mobile-drawer-open [data-sticky-book] {
   background: color-mix(in srgb, var(--color-gold-500) 45%, transparent);
   border-radius: 9999px;
 }
+
+.reels-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.reels-track::-webkit-scrollbar {
+  display: none;
+}
+
+.reels-track {
+  align-items: center;
+  overflow-y: hidden;
+  padding-top: 30px;
+  padding-bottom: 30px;
+}
+
+.reel-card {
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.reels-track {
+  touch-action: pan-x pan-y;
+  overscroll-behavior-inline: auto;
+  overscroll-behavior-block: auto;
+  padding-left: max(1rem, calc((100% - 260px) / 2));
+  padding-right: max(1rem, calc((100% - 260px) / 2));
+}

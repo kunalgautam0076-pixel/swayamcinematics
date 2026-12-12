@@ -13,7 +13,6 @@ const ClientPortalPage = lazy(() => import('./pages/ClientPortalPage'));
 const ClientGalleryPage = lazy(() => import('./pages/ClientGalleryPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const JournalPage = lazy(() => import('./pages/JournalPage'));
-const ReelsPage = lazy(() => import('./pages/ReelsPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
@@ -37,7 +36,6 @@ export default function App() {
           <Route path="/gallery/:slug" element={<ClientGalleryPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/journal" element={<JournalPage />} />
-          <Route path="/reels" element={<ReelsPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
