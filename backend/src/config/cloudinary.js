@@ -1,5 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
-import streamifier from 'streamifier';
+import { PassThrough } from 'node:stream';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -21,7 +21,7 @@ export const uploadBufferToCloudinary = (buffer, folder = 'swayam-cinematic/port
         resolve(result);
       }
     );
-    const readable = new streamifier.PassThrough();
+    const readable = new PassThrough();
     readable.end(buffer);
     readable.pipe(uploadStream);
   });
@@ -38,7 +38,7 @@ export const uploadVideoToCloudinary = (buffer, folder = 'swayam-cinematic/reels
         resolve(result);
       }
     );
-    const readable = new streamifier.PassThrough();
+    const readable = new PassThrough();
     readable.end(buffer);
     readable.pipe(uploadStream);
   });

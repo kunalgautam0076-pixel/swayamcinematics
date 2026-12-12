@@ -19,13 +19,23 @@ export const createReels = asyncHandler(async (req, res) => {
 
   const reels = [];
   for (const [index, file] of files.entries()) {
-    const uploaded = await uploadVideoToCloudinary(file.buffer);
-    reels.push(await Reel.create({
-      title: files.length > 1 ? `Swayam Cinematic Reel #${index + 1}` : req.body.title || 'Swayam Cinematic Reel',
-      videoUrl: uploaded.secure_url,
-      thumbnailUrl: buildVideoThumbnailUrl(uploaded.public_id),
-      publicId: uploaded.public_id,
-    }));
+    try {
+      const uploaded = await uploadVideoToCloudinary(file.buffer);
+      reels.push(await Reel.create({
+        title: files.length > 1 ? `Swayam Cinematic Reel #${index + 1}` : req.body.title || 'Swayam Cinematic Reel',
+        videoUrl: uploaded.secure_url,
+        thumbnailUrl: buildVideoThumbnailUrl(uploaded.public_id),
+        publicId: uploaded.public_id,
+      }));
+    } catch (error) {
+      console.error('Reel upload failed:', {
+        filename: file.originalname,
+        mimetype: file.mimetype,
+        size: file.size,
+        message: error.message,
+      });
+      throw error;
+    }
   }
   res.status(201).json({ success: true, reels });
 });

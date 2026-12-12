@@ -123,7 +123,7 @@ export default function HomePage() {
         <div className="absolute z-20 right-4 sm:right-8 bottom-8 sm:bottom-12 flex items-center gap-2">
           {HERO_SLIDES.map((slide, index) => (
             <button
-              key={slide.title}
+              key={`${slide.image}-${index}`}
               type="button"
               onClick={() => setSlideIdx(index)}
               aria-label={`Show slide ${index + 1}`}
